@@ -4,4 +4,23 @@ There are two important, practical modes of carrying out industrial purification
 
 The CADET-SMB is developed at the Institute of Bio- and Geosciences 1 (IBG-1) of Forschungszentrum Jülich (FZJ) under supervision of Dr. Eric von Lieres. CADET-SMB comprises tow parts, CADET which is a fast and accurate solver for the General Rate Model (GRM) of packed bed liquid chromatography, and SMB which is the simulator for simulated moving bed. SMB also involves optimizer that covers a wide range of variants.
 
- 
+ # Features
+* As for the features of CADET, I refer you to the website, https://github.com/modsim/CADET;
+* Binary separation is available now, the ternary separation will come later;
+* Ternary components in binary separation is also possible;
+* 1-1-1-1, 2-2-2-2, 3-3-3-3, 4-4-4-4 column configurations are available;
+* Matlab interface, you are allowed to monitor the dynamic characteristic of each column.
+* Optimization of decision variables.
+
+# Tutorial and Instructions
+First of all ,please download the CADET software form https://github.com/modsim/CADET-SMB/releases, as CADET-SMB is based on the CADET software. Regarding the installation of CADET,
+* Download the latest release for your platform;
+* Unzip the archive to your destination directory;
+* Fire up MATLAB;
+* Change to the unzipped cadet directory and run installCADET.m. Additionally you can save the MATLAB path to avoid calling installCADET.m every time you restart MATLAB;
+* Try one of the examples (say, examples/forward/loadWashElution.m) to check if everything works.
+
+Then, download the latest release of SMB from https://github.com/modsim/CADET-SMB/releases;
+* make a directory, say, simulatedMovingBed, in the directory of the CADET;
+* Unzip the archive to the new directory, in my case simulatedMovingBed;
+* Change the directory to simulatedMovingBed and run simulatedMovingBed.m. 
