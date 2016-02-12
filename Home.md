@@ -17,9 +17,9 @@ The CADET-SMB is developed at the Institute of Bio- and Geosciences 1 (IBG-1) of
 ![Axial concentration profile in the ternary separation](https://github.com/modsim/CADET-SMB/blob/master/doc/profile_ternary.jpg)
 * In ternary separation, 1-1-1-1-1, and 2-2-2-2-2 configurations are accessible;
 * Binary separation is available; Ternary components in binary separation is also possible;
-![Axial concentration profile in the binary separation](https://github.com/modsim/CADET-SMB/blob/master/doc/profile_binary.jpg)
 * In binary separation, 1-1-1-1, 2-2-2-2, 3-3-3-3, 4-4-4-4 column configurations are available;
 * In binary separation, the using of ModiCon tech is possible;
+![Axial concentration profile in the binary separation](https://github.com/modsim/CADET-SMB/blob/master/doc/profile_binary.jpg)
 * MATLAB interface, you are allowed to monitor the dynamic characteristics of each column;
 * Optimization of decision variables to gain benefits in productivity, purity, operating costs;
 * Fit model against experimental data will come later;
