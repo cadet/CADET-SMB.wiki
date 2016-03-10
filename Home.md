@@ -64,7 +64,7 @@ The demonstration cases can directly be run coping them from the examples direct
 
 Of course, the examples can be modified of replaced by own models, operating conditions, and optimization routines. 
 
-* How to write your own getParameter routine?
+* How to write your own getParameter routine?[How to write your own getParameter routine](https://github.com/modsim/CADET-SMB/wiki/How-to-adopt-another-type-of-equilibrium-isotherm-models%3F)
 * How to adopt another type of equilibrium isothem models?
 
 # Documentation 
