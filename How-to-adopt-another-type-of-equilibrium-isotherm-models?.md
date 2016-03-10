@@ -1,0 +1,1 @@
+In this section, I will give a brief introduction of how to adopt another type of equilibrium isotherm model.
