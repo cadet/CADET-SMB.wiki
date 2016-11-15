@@ -6,55 +6,49 @@ CADET-SMB is a comprehensive simulator for analysis and design of simulated movi
 
 # Introduction
 
-There are various practical modes of carrying out industrial purification by preparative chromatography. The most straightforward and frequently used one is the cyclic batch elution chromatography, simulations of that have been provided in the CADET framework (https://github.com/modsim/CADET). Another important mode is the counter-current chromatography, in which the fluid phase and the solid phase flow through the column in opposite directions. Since the continuous true moving bed (TMB) process is technically hard to implement, the periodically simulated moving bed (SMB) process is usually applied. In this repository, we offer an extension of the CADET framework, CADET-SMB, for simulating SMB chromatographic processes.
+There are various practical modes of preparative chromatography. Cyclic batch elution chromatography is most frequently applied, and an efficient simulator is provided in the CADET framework (https://github.com/modsim/CADET). In counter-current chromatography, the fluid and solid phases are moved through the column in opposite directions. Since the true moving bed (TMB) process is technically hard to implement, the simulated moving bed (SMB) process is usually applied. In this repository, we offer an extension of the CADET framework, CADET-SMB, for simulating SMB chromatographic processes.
 
 # Features
 
-The introduction of features is divided into three parts, network setup, numerical computing, and inverse problem respectively. Correspondingly comprehensive diagrams will be provided to help you pinpoint the simulation approaches you intended, as there are several different methods that are integrated into the CADET-SMB for the sake of distinct simulation objects.
+Code features are organized into network setup, numerical methods, and inverse problems.
 
-## Network setup
+## Network topology
 
-![](https://github.com/modsim/CADET-SMB/blob/master/doc/Network_setup.JPG)
+SMB chromatography has originally been developed for binary (two components) separations. This is typically achieved by using four distinct zones with one or more columns each. Later, SMB variants have been developed for ternary (three components) separations. Two major strategies can be distinguished, both of which have advantages and disadvantages: a) sequential cascade of two conventional SMB units with eight zones in total, and b) integrated SMB units with eight or down to five zones. Moreover, CADET-SMB can be set-up with arbitrary column configurations, e.g., for simulating multicolumn counter-current solvent gradient purification (MCSGP).
 
-Binary separation scenarios have been widely concerned in SMB chromatographic processes. In general, the typically four zone network setup (hence four-zone scheme) is, and merely, used for binary separations. However, the necessity of performing ternary separation has been raised. In ternary separation scenarios, two strategies can be opted. The first strategy is the cascade strategy, in which two separate SMB units are connected sequentially. The second strategy is an integrated SMB unit with five zones (hence five-zone scheme). Since both of them have advantages and disadvantages. So the main selecting criterion between those two network setups is the varying extent of affinity degree of the components to the solid beads. Moreover, arbitrary column configurations could be coped with rather than, say, 1-1-1-1 or 2-2-2-2-2. By the way, the code of the cascade scheme can be separately found in the Cascade branch of the GitHub.
+## Numerical methods
 
-## Numerical computing
-
-![](https://github.com/modsim/CADET-SMB/blob/master/doc/Numerical_computing.JPG)
-
-Specifically, there are two major types, overall four methods that are involved in the numerical computing part. They are standard SMB approach, one-column analog approach, operator-splitting approach, advanced operator-splitting approach(@Eric, or some other name?) respectively. Additionally, the corresponding code of the four methods can be found in the homonymous GitHub branch.
-
-It is trivial to brief the standard SMB approach here. The details are shown in the documentation file. The one-column analog approach is derived from the works of Nadia Abunasser and Phillip Wankat, Jose Mota and Joao Araujo, which is aimed to speed up convergence to the cyclic steady state (CSS) from the point of the view of the simulation. It is also regarded as an attractive alternative to the standard SMB approach, notably in the optimization situations. It is necessary to emphasize that in this branch (CSS), more attentions are paid to the convergence speed. In the following branch (trajectory), concentration dynamics will be concerned.
-
-Although in standard SMB approache and one-column analog approach the same correct CSS is converged, both of them cannot recur the actual dynamics of the concentration profiles that monitored at raffinate and extract ports (afterwards, I will just call these dynamics trajectories). It results from the concentration tracking manner, as in chromatography one can only detect the concentrations at the outlet end of the columns rather than immediate tracking. So the simulation sequence of a SMB unit is sequential, in reality it is actually simultaneous. Via operator-splitting approach in which the simulations of the columns are split into several time section intervals, the goal of obtaining correct trajectories is achieved. However in the operator-splitting approach, a big amount of time sections are required to eliminate the errors that are introduced into the system. In the advanced operator-splitting approach, the column at the very beginning of the simulations is simulated twice to compose both "true" column state and column outlet concentration profile. Hence we can approach the true trajectories by using operator-splitting and advanced operator-splitting approaches. Apparently, operator-splitting is more time-consuming than the advanced operator-splitting approach. There is a piece of evidence to back the statement that the true trajectories are obtained, by starting from different simulation starting points (e.g. feed, raffinate, extract, desorbent) the obtained trajectories coincide well with each other. In other words, the trajectory is unique. 
-
+CADET-SMB provides two classes of numerical solution approaches: a) fixed point iteration (FPI) for computing the cyclic steady state (CSS) of an SMB unit, and b) operator splitting (OSP) for computing the dynamic trajectory (DTR) from any initial system state into the CSS. Two variants are implemented for each approach, standard versions (STD-FPI, STD-OPS) and alternatives with significantly improved numerical efficiency, namely fixed point iteration for the one-column analog (OCA-FPI) and lag-aware operator splitting (LAW-OPS). The improved performance of these numerical methods can be particularly useful in optimization settings. Details on all four approaches can be found in the documentation.
 
 ## Inverse problems
 
-![](https://github.com/modsim/CADET-SMB/blob/master/doc/Inverse_problems.JPG)
+In SMB chromatography, both the operating conditions (column dimensions, flow rates, switch times) and the column configurations (network topology) can be optimized, leading to a mixed-integer nonlinear programming problem. However, optimization of the (discrete) column configuration is not yet implemented in CADET-SMB. For any given network topology, the operating conditions can be optimized with respect to user-specified objectives, e.g., purity, yield, cost. As these objectives are to be optimized in CSS, only the FPI approach is supported. Available search strategies include standard MATLAB functionality, particle swarm optimization (PSO), differential evolution (DE), Markov Chain Monte Carlo (DRAM version) and Metropolis adjusted differential evolution (MADE).
 
-Optimization of the CADET-SMB includes two parts, the optimization of decision variables and the optimization of the column configurations. The optimization of the column configuration part is still in development, so it is not presented yet. Regarding the optimization part of the decision variables, once the column configuration (it can be an arbitrary one, e.g. 1-2-3-1 or 2-1-3-2-4) is confirmed whenever by the structural optimization algorithm or mentally decision, the processing parameters (e.g. flow rates in different zones, switch time, column length) can be optimized with the user-defined objective function, which might aims to improve the productivity, or purity, or operation costs. As for the optimization algorithm, there are four options, a MATLAB build-in deterministic algorithm, the particle swarm optimization (PSO), the differential evolution (DE), and the Metropolis adjusted differential evolution (MADE). 
+## Detailed feature list
 
-So far, the standard SMB approach and the one-column analog approach are combined with the optimization functionality, whereas the operator-splitting approach and the advanced operator-splitting approach are not. As the major goal of these two approaches is to approach the true trajectory.
+* Binary separation is available using the four-zone scheme;
 
-## Feature list
-
-![](https://github.com/modsim/CADET-SMB/blob/master/doc/diagram.JPG)
-
-* Binary separation is available using four-zone scheme; ternary components in binary separation are also possible;
-
-* Ternary separation can be achieved by using integrated five-zone scheme or cascade scheme; quaternary components in ternary separation are possible;
-
-![](https://github.com/modsim/CADET-SMB/blob/master/doc/scheme.JPG)
-*Four-zone scheme and five-zone scheme*
-
-
-![](https://github.com/modsim/CADET-SMB/blob/master/doc/cascade.JPG)
-*Cascade scheme*
-
-
+![](https://github.com/modsim/CADET-SMB/blob/master/doc/scheme_binary.JPG)
 ![](https://github.com/modsim/CADET-SMB/blob/master/doc/profile_binary.JPG)
-![](https://github.com/modsim/CADET-SMB/blob/master/doc/profile_ternary.JPG)
+
+*Four zone scheme for binary separations and the chromatogram of the four-zone SMB*
+
+* Ternary separation is available using the cascade scheme, the integrated eight-zone or five-zone schemes;
+
+![](https://github.com/modsim/CADET-SMB/blob/master/doc/scheme_cascade.JPG)
+![](https://github.com/modsim/CADET-SMB/blob/master/doc/profile_cascade.JPG)
+
+*Cascade scheme for ternary separations and the respective chromatograms of the cascade system*
+
+![](https://github.com/modsim/CADET-SMB/blob/master/doc/scheme_ternary_8.JPG)
+![](https://github.com/modsim/CADET-SMB/blob/master/doc/profile_ternary_8.JPG)
+
+*Eight-zone scheme for ternary separations and the chromatogram of the eight-zone scheme*
+
+![](https://github.com/modsim/CADET-SMB/blob/master/doc/scheme_ternary_5.JPG)
+![](https://github.com/modsim/CADET-SMB/blob/master/doc/profile_ternary_5.JPG)
+
+*integrated five zone scheme for ternary separations and the chromatogram of the eight-zone scheme*
 
 * In both binary and ternary separations, arbitrary column configurations are available, in addition to basic column configurations such as 1-1-1-1, 2-2-2-2-2, 3-3-3-3, and 4-4-4-4-4;
 
@@ -85,7 +79,7 @@ So far, the standard SMB approach and the one-column analog approach are combine
 # Dependency and Platforms
 
 * Matlab(R2010b or higher);
-* CADET (version 2.3.2 or later);
+* CADET (version 2.3.2);
 * platforms, please see the Dependencies section in the CADET wiki.
 
 # Tutorial and Instructions
@@ -101,7 +95,7 @@ Then, download the latest release of CADET-SMB from https://github.com/modsim/CA
 * change directory to the unzipped CADET directory and run installCADET.m (you can save the MATLAB path to avoid calling installCADET.m every time you restart MATLAB);
 * Try one of the examples (e.g., examples/forward/loadWashElution.m) to check if everything works.
  
-## Installation of the CADET-SMB
+## Installation of the CADET-SMB,
 
 * create a directory, simulatedMovingBed, in your unzipped CADET directory;
 * unzip the CADET-SMB archive to the simulatedMovingBed directory;
